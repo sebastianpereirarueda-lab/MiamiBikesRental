@@ -53,7 +53,7 @@ at `/admin/#demo`. It is not linked from the site and is hidden from search engi
 4. Your client's portal link is
    `https://www.miamibikesrentals.com/admin/#key=PASTE_KEY_HERE`
    (or open `/admin/`, paste the key, then use **Copy portal link**).
-   Opening the link signs them in and keeps them signed in on that device. The key sits after `#`, so it is
+   Opening the link signs them in. They can bookmark it or add it to their phone's home screen. The key sits after `#`, so it is
    never sent to any server, but anyone holding the link can view the stats. To revoke access, delete the key in
    GoatCounter and send a new link.
 

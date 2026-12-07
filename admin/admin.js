@@ -1,7 +1,8 @@
 /* Client portal: reads visit and click statistics from the GoatCounter API and draws the dashboard.
  *
  * Sign-in uses a GoatCounter API key with only the "Read statistics" permission. The portal link
- * admin/#key=<key> signs in directly; the key stays in the URL fragment, which is never sent to a server.
+ * admin/#key=<key> signs in directly and can be bookmarked; the key stays in the URL fragment, which is
+ * never sent to a server.
  * admin/#demo shows sample data. Click events are named <kind>/<page>/<section>/<name> by js/common.js.
  */
 (function () {
@@ -369,7 +370,8 @@
     if (hash.get("key")) {
       KEY = hash.get("key").trim();
       storage.set(KEY, true);
-      history.replaceState(null, "", location.pathname); // keep the key out of the address bar and history
+      // The key stays in the address so a bookmark or home-screen icon of this page always signs in,
+      // even after the browser clears its saved data.
     } else {
       KEY = storage.get();
     }
@@ -383,6 +385,7 @@
     KEY = $("#key").value.trim();
     storage.set(KEY, $("#remember").checked);
     $("#key").value = "";
+    if ($("#remember").checked) history.replaceState(null, "", `${location.pathname}#key=${encodeURIComponent(KEY)}`);
     showApp();
   });
   $("#signout-btn").addEventListener("click", () => signOut());
