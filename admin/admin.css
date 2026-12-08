@@ -171,3 +171,41 @@ table.links { width: 100%; border-collapse: collapse; min-width: 560px; }
 
 .link-btn { color: var(--orange-2); text-decoration: underline; font-size: 13px; }
 @media (max-width: 560px) { #share-btn { display: none; } }
+
+/* Tabs, Instagram & content, Ask Sebas */
+.tabs { display: flex; gap: 4px; margin: 16px 0 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs button { padding: 12px 14px; font-weight: 600; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs button:hover { color: var(--text); }
+.tabs button.on { color: var(--text); border-bottom-color: var(--orange); }
+.sub { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 20px 0 10px; }
+.connect { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.connect > div { flex: 1 1 320px; }
+.connect h3 { font-size: 15px; margin-bottom: 6px; }
+.connect p + p { margin-top: 6px; }
+.ig-head { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.ig-head .kpi { background: var(--card-2); }
+.posts td.what a, .posts td.what span { color: var(--text); text-decoration: none; }
+.posts td.what a:hover { color: var(--orange-2); }
+.ig-geo { gap: 0 32px; }
+.ideas { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.idea { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.idea header { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.idea h3 { font-size: 16px; }
+.idea .why { color: var(--text-2); font-size: 13px; }
+.idea ol, .tips { padding-left: 20px; display: grid; gap: 6px; color: var(--text-2); }
+.tips { gap: 10px; }
+.idea .cap { font-style: italic; color: var(--text); background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.idea-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.plan-note { margin-bottom: 12px; font-size: 13px; }
+td.day { text-transform: capitalize; }
+#ask-text { width: 100%; margin: 14px 0; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; font-size: 15px; resize: vertical; }
+#ask-text:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+.quick button { font-size: 13px; padding: 8px 12px; color: var(--text-2); }
+.bubble { max-width: 92%; padding: 10px 14px; border-radius: 12px; margin-top: 12px; font-size: 14px; }
+.bubble.q { margin-left: auto; width: fit-content; background: rgba(255,106,13,.14); border: 1px solid rgba(255,106,13,.35); }
+.bubble.a { background: var(--card-2); border: 1px solid var(--border); color: var(--text-2); }
+.log { list-style: none; display: grid; gap: 8px; }
+.log li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; color: var(--text-2); padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.log li .badge { grid-column: 1 / -1; width: fit-content; }
+.log small { color: var(--muted); }

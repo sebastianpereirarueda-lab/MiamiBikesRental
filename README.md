@@ -87,3 +87,19 @@ Netlify, Vercel or Cloudflare Pages also work: just point them at this folder.
 
 ## Preview locally
 Open `index.html` in a browser, or run `python3 -m http.server` and visit http://localhost:8000.
+
+## Dashboard: Instagram, content plan and requests
+
+The client portal (`/admin/`) has two more tabs, built in `admin/studio.js`:
+
+- **Instagram & content** – content ideas, a posting schedule and filming tips generated from the
+  site's own numbers (most and least booked bike, top visitor country, busiest weekday). Each idea
+  carries a tracked link, so the Campaigns panel shows which post brought visitors.
+- **Ask Sebas** – the owner writes a request and sends it by WhatsApp (or copies it). Set
+  `requests: { whatsapp: "1305..." }` in `js/site-data.js` to send straight to one number; left
+  empty, WhatsApp asks which contact to send to.
+
+Instagram numbers are optional. Add `&ig=TOKEN` to the portal link, where TOKEN is a long-lived
+Instagram token (Instagram API with Instagram Login, permissions `instagram_business_basic` and
+`instagram_business_manage_insights`, both read-only). The account must be Business or Creator.
+The token stays in the owner's browser and is renewed weekly; it expires after 60 days unused.

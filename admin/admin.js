@@ -92,6 +92,18 @@
     "Q2 riding solo": "Test: voy solo", "Q2 bringing a passenger": "Test: llevo acompañante",
     "Q3 cruising the city in style": "Test: pasear por la ciudad", "Q3 long days on the road": "Test: días largos de carretera", "Q3 a bit of everything": "Test: un poco de todo",
     // devices (names from GoatCounter)
+    "Instagram & content": "Instagram y contenido", "Ask Sebas": "Pídele a Sebas", "Clicks & traffic": "Clics y tráfico",
+    "INSTAGRAM &": "INSTAGRAM Y", "CONTENT": "CONTENIDO", "ASK": "PÍDELE A", "SEBAS": "SEBAS",
+    "What to post, when to post it and how to film it, based on your own numbers.": "Qué publicar, cuándo publicarlo y cómo grabarlo, según tus propios números.",
+    "Your Instagram": "Tu Instagram", "Followers, where they live and which posts worked best.": "Seguidores, dónde viven y qué publicaciones funcionaron mejor.",
+    "Content ideas for this week": "Ideas de contenido para esta semana",
+    "Each idea comes from what visitors did on your website. Change the date range on the first tab to refresh them.": "Cada idea sale de lo que hicieron los visitantes en tu página. Cambia el periodo en la primera pestaña para actualizarlas.",
+    "Posting schedule": "Calendario de publicaciones", "How to film a good video": "Cómo grabar un buen video",
+    "Send a change, an idea or a question. Sebas receives it and passes it to Claude Code, the assistant that edits the website.": "Manda un cambio, una idea o una pregunta. Sebas lo recibe y se lo pasa a Claude Code, el asistente que edita la página.",
+    "Send a request": "Enviar un pedido", "Write it the way you would say it. No technical words needed.": "Escríbelo como lo dirías hablando. No hacen falta palabras técnicas.",
+    "e.g. Change the main photo to the new one of the Scrambler": "ej. Cambia la foto principal por la nueva de la Scrambler",
+    "Send by WhatsApp": "Enviar por WhatsApp", "Copy message": "Copiar mensaje", "Sent from this device": "Enviados desde este dispositivo",
+    "Quick answers": "Respuestas rápidas", "Tap a question. The answer comes from your numbers on the first tab.": "Toca una pregunta. La respuesta sale de tus números de la primera pestaña.",
     "Phones": "Teléfonos", "Large phones, small tablets": "Teléfonos grandes, tabletas pequeñas", "Tablets and small laptops": "Tabletas y laptops pequeñas",
     "Tablets": "Tabletas", "Computer screens": "Computadoras", "Computer monitors": "Computadoras", "Computer monitors larger than HD": "Computadoras (pantalla grande)", "(unknown)": "(desconocido)",
   };
@@ -396,6 +408,20 @@
     bars($("#pages"), pages.map((h) => ({ name: h.title || h.path, title: h.path, count: h.count })).slice(0, 8), { alt: true });
     bars($("#locations"), statRows(STATE.locations.stats, "Unknown"), { alt: true });
     bars($("#devices"), statRows(STATE.sizes.stats, "Unknown"), { alt: true });
+
+    // Numbers the Instagram & content and Ask Sebas tabs build on.
+    const weekdays = [0, 0, 0, 0, 0, 0, 0];
+    perDay(pages).forEach((v, i) => (weekdays[new Date(days[i] + "T12:00:00").getDay()] += v));
+    if (window.STUDIO)
+      window.STUDIO.update(
+        {
+          days: DAYS, visitors, clicks, bookings, weekdays,
+          byBike: group(events.filter((h) => h.kind === "booking"), bikeOf).filter((b) => Object.values(BIKES).includes(b.name)),
+          countries: statRows(STATE.locations.stats, "Unknown"),
+          sources: statRows(STATE.refs.stats, "Direct (typed the address, bookmarks, apps)"),
+        },
+        DEMO
+      );
   };
 
   const renderTable = (events) => {
@@ -473,6 +499,8 @@
     KEY = null;
     DEMO = false;
     storage.clear();
+    if (window.STUDIO) window.STUDIO.clear();
+    $("#tabs").hidden = true;
     history.replaceState(null, "", location.pathname);
     showLogin(msg);
   };
@@ -508,7 +536,7 @@
   $("#signout-btn").addEventListener("click", () => signOut());
   $("#demo-exit").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
   $("#share-btn").addEventListener("click", () =>
-    copy(`${location.origin}${location.pathname}#key=${encodeURIComponent(KEY)}&lang=${LANG}`, T("Portal link copied — anyone with it can view these stats."))
+    copy(`${location.origin}${location.pathname}#key=${encodeURIComponent(KEY)}&lang=${LANG}${window.STUDIO && window.STUDIO.igToken() ? "&ig=" + encodeURIComponent(window.STUDIO.igToken()) : ""}`, T("Portal link copied — anyone with it can view these stats."))
   );
   $("#range").addEventListener("click", (e) => {
     const b = e.target.closest("button");

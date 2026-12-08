@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=202612080100" />
+  <link rel="stylesheet" href="admin.css?v=202612081500" />
 </head>
 <body>
   <!-- SIGN IN -->
@@ -48,11 +48,17 @@
     </header>
 
     <main class="wrap">
+      <nav class="tabs" id="tabs" aria-label="Sections" hidden>
+        <button type="button" data-view="stats" class="on">Clicks &amp; traffic</button>
+        <button type="button" data-view="studio">Instagram &amp; content</button>
+        <button type="button" data-view="ask">Ask Sebas</button>
+      </nav>
       <div class="demo-banner" id="demo-banner" hidden>
         Showing <strong>sample data</strong> — this is what the dashboard looks like once tracking is live.
         <a href="#" id="demo-exit">Sign in for real data</a>
       </div>
 
+      <div id="view-stats">
       <div class="toolbar">
         <div>
           <h1 class="page-title">CLICKS &amp; <span>TRAFFIC</span></h1>
@@ -178,6 +184,60 @@
         </div>
       </section>
 
+      </div>
+
+      <!-- INSTAGRAM & CONTENT -->
+      <div id="view-studio" hidden>
+        <div class="toolbar"><div>
+          <h1 class="page-title">INSTAGRAM &amp; <span>CONTENT</span></h1>
+          <p class="muted">What to post, when to post it and how to film it, based on your own numbers.</p>
+        </div></div>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Your Instagram</h2><p class="muted">Followers, where they live and which posts worked best.</p></div></div>
+          <div id="ig-panel"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><h2>Content ideas for this week</h2><p class="muted">Each idea comes from what visitors did on your website. Change the date range on the first tab to refresh them.</p></div></div>
+          <div class="ideas" id="ideas"></div>
+        </section>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head"><div><h2>Posting schedule</h2></div></div>
+            <div id="plan"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2>How to film a good video</h2></div></div>
+            <div id="video-tips"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ASK SEBAS -->
+      <div id="view-ask" hidden>
+        <div class="toolbar"><div>
+          <h1 class="page-title">ASK <span>SEBAS</span></h1>
+          <p class="muted">Send a change, an idea or a question. Sebas receives it and passes it to Claude Code, the assistant that edits the website.</p>
+        </div></div>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head"><div><h2>Send a request</h2><p class="muted">Write it the way you would say it. No technical words needed.</p></div></div>
+            <div class="chips" id="ask-type" role="group" aria-label="Type of request"></div>
+            <textarea id="ask-text" rows="6" placeholder="e.g. Change the main photo to the new one of the Scrambler"></textarea>
+            <div class="idea-actions">
+              <button class="btn btn-primary btn-sm" id="ask-wa" type="button">Send by WhatsApp</button>
+              <button class="btn btn-ghost btn-sm" id="ask-copy" type="button">Copy message</button>
+            </div>
+            <h3 class="sub">Sent from this device</h3>
+            <div id="ask-log"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2>Quick answers</h2><p class="muted">Tap a question. The answer comes from your numbers on the first tab.</p></div></div>
+            <div class="chips quick" id="quick"></div>
+            <div id="quick-answer"></div>
+          </section>
+        </div>
+      </div>
+
       <p class="foot muted">Counts are unique per visitor session: the same person clicking the same link twice in one visit counts once. No cookies are used and no personal data is stored. Data by GoatCounter.</p>
     </main>
   </div>
@@ -186,6 +246,7 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="../js/site-data.js?v=202612080100"></script>
-  <script src="admin.js?v=202612080100"></script>
+  <script src="studio.js?v=202612081500"></script>
+  <script src="admin.js?v=202612081500"></script>
 </body>
 </html>
