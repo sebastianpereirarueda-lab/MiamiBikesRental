@@ -233,6 +233,8 @@ img.missing { opacity: 0; }
 .cmp-link { display: inline-flex; align-items: center; gap: 6px; color: var(--orange); font-weight: 600; white-space: nowrap; }
 .cmp-link:hover { text-decoration: underline; }
 .compare-note { color: var(--muted); font-size: 11px; margin-top: 12px; }
+.compare-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin: 0 0 22px; font-size: 14px; }
+.compare-more .btn { font-style: normal; }
 
 /* How it works */
 .steps { list-style: none; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
