@@ -52,7 +52,8 @@ at `/admin/#demo`. It is not linked from the site and is hidden from search engi
 3. In GoatCounter go to **Settings → API → New API key**, tick only **Read statistics**, and copy the key.
 4. Your client's portal link is
    `https://www.miamibikesrentals.com/admin/#key=PASTE_KEY_HERE`
-   (or open `/admin/`, paste the key, then use **Copy portal link**).
+   (or open `/admin/`, paste the key, then use **Copy portal link**). Add `&lang=es` to the end to open it in Spanish;
+   the dashboard also has an Español / English button.
    Opening the link signs them in. They can bookmark it or add it to their phone's home screen. The key sits after `#`, so it is
    never sent to any server, but anyone holding the link can view the stats. To revoke access, delete the key in
    GoatCounter and send a new link.

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=202612070100" />
+  <link rel="stylesheet" href="admin.css?v=202612080100" />
 </head>
 <body>
   <!-- SIGN IN -->
@@ -26,6 +26,7 @@
       <label class="check"><input type="checkbox" id="remember" checked /> Keep me signed in on this device</label>
       <button class="btn btn-primary btn-block" type="submit">Open dashboard</button>
       <p class="login-error" id="login-error" role="alert" hidden></p>
+      <p class="login-alt"><button class="lang-btn link-btn" type="button"></button></p>
       <p class="login-alt"><a href="#demo">Preview with sample data</a> · <a href="../index.html">Back to website</a></p>
     </form>
   </main>
@@ -39,6 +40,7 @@
           <span>MIAMI BIKES RENTALS <em>Analytics</em></span>
         </a>
         <div class="top-actions">
+          <button class="btn btn-ghost btn-sm lang-btn" type="button"></button>
           <button class="btn btn-ghost btn-sm" id="share-btn" type="button">Copy portal link</button>
           <button class="btn btn-ghost btn-sm" id="signout-btn" type="button">Sign out</button>
         </div>
@@ -176,17 +178,14 @@
         </div>
       </section>
 
-      <p class="foot muted">
-        Counts are unique per visitor session: the same person clicking the same link twice in one visit counts once.
-        No cookies are used and no personal data is stored. Data by GoatCounter.
-      </p>
+      <p class="foot muted">Counts are unique per visitor session: the same person clicking the same link twice in one visit counts once. No cookies are used and no personal data is stored. Data by GoatCounter.</p>
     </main>
   </div>
 
   <div class="tooltip" id="tooltip" role="status" hidden></div>
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="../js/site-data.js?v=202612070100"></script>
-  <script src="admin.js?v=202612070100"></script>
+  <script src="../js/site-data.js?v=202612080100"></script>
+  <script src="admin.js?v=202612080100"></script>
 </body>
 </html>

@@ -168,3 +168,6 @@ table.links { width: 100%; border-collapse: collapse; min-width: 560px; }
   .links .mini { width: 48px; }
   .links tr.detail td { padding: 12px; }
 }
+
+.link-btn { color: var(--orange-2); text-decoration: underline; font-size: 13px; }
+@media (max-width: 560px) { #share-btn { display: none; } }

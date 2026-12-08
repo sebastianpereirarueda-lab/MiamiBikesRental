@@ -3,7 +3,8 @@
  * Sign-in uses a GoatCounter API key with only the "Read statistics" permission. The portal link
  * admin/#key=<key> signs in directly and can be bookmarked; the key stays in the URL fragment, which is
  * never sent to a server.
- * admin/#demo shows sample data. Click events are named <kind>/<page>/<section>/<name> by js/common.js.
+ * admin/#demo shows sample data. Add &lang=es (or &lang=en) to any of these to set the language.
+ * Click events are named <kind>/<page>/<section>/<name> by js/common.js.
  */
 (function () {
   const SITE = window.SITE || {};
@@ -14,6 +15,118 @@
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const slug = (s) =>
     String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  // ---------- Language ----------
+  // English or Spanish: "&lang=es" in the address, else the last choice, else the browser's language.
+  // T("English text") returns the Spanish from ES below when the dashboard is in Spanish.
+  const ES = {
+    // sign-in
+    "CLIENT": "PORTAL DEL", "PORTAL": "CLIENTE",
+    "Website traffic and click analytics. Open the portal link you were sent, or paste your access key.": "Visitas y clics de su sitio web. Abra el enlace que le enviaron, o pegue su clave de acceso.",
+    "Access key": "Clave de acceso", "Paste access key": "Pegue la clave de acceso",
+    "Keep me signed in on this device": "Mantener la sesión en este dispositivo",
+    "Open dashboard": "Abrir el panel", "Preview with sample data": "Ver con datos de muestra", "Back to website": "Volver al sitio web",
+    "That access key was not accepted. Ask for a new portal link.": "Esa clave de acceso no fue aceptada. Pida un enlace nuevo.",
+    "Tracking is not switched on yet: add the GoatCounter code to js/site-data.js (see README). You can still preview with sample data.": "El conteo todavía no está activado. Puede ver el panel con datos de muestra.",
+    // header
+    "Analytics": "Estadísticas", "Copy portal link": "Copiar enlace del panel", "Sign out": "Cerrar sesión", "Exit preview": "Salir de la muestra",
+    "Showing": "Mostrando", "sample data": "datos de muestra",
+    "— this is what the dashboard looks like once tracking is live.": "— así se ve el panel cuando el conteo está activo.",
+    "Sign in for real data": "Entrar para ver datos reales",
+    "CLICKS &": "CLICS Y", "TRAFFIC": "VISITAS",
+    "Today": "Hoy", "7 days": "7 días", "30 days": "30 días", "90 days": "90 días", "12 months": "12 meses",
+    // summary
+    "Visitors": "Visitantes", "People who visited the site": "Personas que visitaron el sitio",
+    "Clicks": "Clics", "per visitor": "por visitante",
+    "Booking clicks": "Clics de reserva", "Sent to a bike on Riders Share": "Fueron a una moto en Riders Share",
+    "Booking rate": "Tasa de reserva", "Visitors who clicked to book": "Visitantes que hicieron clic para reservar",
+    // panels
+    "Visitors & clicks per day": "Visitantes y clics por día",
+    "How many people visited the site, and how many clicks they made.": "Cuántas personas visitaron el sitio y cuántos clics hicieron.",
+    "Bookings by bike": "Reservas por moto", "Clicks on a bike's Riders Share booking page.": "Clics hacia la página de reserva de cada moto en Riders Share.",
+    "Clicks by part of the site": "Clics por parte del sitio", "Which section of which page people clicked in.": "En qué sección de qué página hicieron clic.",
+    "Every link & button clicked": "Cada enlace y botón presionado",
+    "Select a row to see where those clicks came from (Instagram, Google, direct…).": "Toque una fila para ver de dónde vinieron esos clics (Instagram, Google, directo…).",
+    "What was clicked": "Qué presionaron", "Type": "Tipo", "Where on the site": "En qué parte del sitio",
+    "Where visitors come from": "De dónde vienen los visitantes", "The website, app or link that sent each visitor.": "El sitio, la app o el enlace que trajo a cada visitante.",
+    "Campaigns": "Campañas", "Visits from tracked links (made with the link builder below).": "Visitas desde enlaces con seguimiento (creados con el generador de abajo).",
+    "Pages visited": "Páginas visitadas", "Visitor locations": "Países de los visitantes", "Devices": "Dispositivos",
+    "Where these clicks came from": "De dónde vinieron estos clics", "Loading…": "Cargando…",
+    "Could not load sources:": "No se pudieron cargar las fuentes:",
+    "No data for this period yet.": "Todavía no hay datos en este período.",
+    "No booking clicks in this period yet.": "Todavía no hay clics de reserva en este período.",
+    "No clicks in this period yet.": "Todavía no hay clics en este período.",
+    "No campaign visits yet. Share a link from the link builder to start.": "Todavía no hay visitas de campañas. Comparta un enlace del generador para empezar.",
+    "Direct (typed the address, bookmarks, apps)": "Directo (escribieron la dirección, favoritos, apps)",
+    "(none)": "(ninguna)", "Unknown": "Desconocido", "All": "Todos",
+    "Could not reach the analytics service. Check your connection and refresh.": "No se pudo conectar con el servicio de estadísticas. Revise su conexión y actualice la página.",
+    "Too many requests — wait a minute and refresh.": "Demasiadas solicitudes — espere un minuto y actualice la página.",
+    "The analytics service answered": "El servicio de estadísticas respondió",
+    // link builder
+    "Tracked link builder": "Generador de enlaces con seguimiento",
+    "Use these links in Instagram bios, posts, ads or messages. Every visit and click they bring shows up above under that source and campaign.": "Use estos enlaces en la bio de Instagram, publicaciones, anuncios o mensajes. Cada visita y clic que traigan aparece arriba bajo esa fuente y campaña.",
+    "Where will you post it?": "¿Dónde lo va a publicar?", "Google Business profile": "Perfil de Google Business", "Email": "Correo",
+    "Flyer / QR code": "Volante / código QR", "Other…": "Otro…", "Source name": "Nombre de la fuente", "e.g. partner-hotel": "ej. hotel-aliado",
+    "Campaign name": "Nombre de la campaña", "(optional)": "(opcional)", "e.g. bio-link, summer-promo": "ej. enlace-bio, promo-verano",
+    "Page": "Página", "Home page": "Página de inicio", "Home — Our Bikes": "Inicio — Motos", "Home — Find Your Bike quiz": "Inicio — Test Encuentra tu moto",
+    "Copy link": "Copiar enlace", "Tracked link copied.": "Enlace copiado.",
+    "Portal link copied — anyone with it can view these stats.": "Enlace copiado — cualquiera que lo tenga puede ver estas estadísticas.",
+    "Copy this:": "Copie esto:",
+    "Counts are unique per visitor session: the same person clicking the same link twice in one visit counts once. No cookies are used and no personal data is stored. Data by GoatCounter.": "Cada persona cuenta una vez por visita: si presiona el mismo enlace dos veces en una visita, cuenta como una. No se usan cookies ni se guardan datos personales. Datos de GoatCounter.",
+    // kinds
+    "Bike booking": "Reserva de moto", "Riders Share profile": "Perfil de Riders Share", "WhatsApp chat": "Chat de WhatsApp",
+    "Other website": "Otro sitio web", "Site link": "Enlace del sitio", "Button": "Botón", "Other": "Otro",
+    // sections and pages
+    "Top menu": "Menú de arriba", "Top banner": "Portada", "Our Bikes": "Motos", "Gallery": "Galería", "Reviews": "Reseñas",
+    "Find Your Bike quiz": "Test Encuentra tu moto", "Compare table": "Tabla comparativa", "How it works": "Cómo funciona", "FAQ": "Preguntas frecuentes",
+    "Rider wall": "Muro de riders", "Who it's for": "Para quién es", "Other bikes": "Otras motos", "Booking bar (phone)": "Barra de reserva (teléfono)",
+    "WhatsApp button": "Botón de WhatsApp", "Contact": "Contacto", "Footer": "Pie de página", "Home": "Inicio", "page": "página",
+    // things clicked
+    "Quiz recommended": "El test recomendó", "Quiz → rent": "Test → rentar", "Quiz → details": "Test → detalles",
+    "photos & details": "fotos y detalles", "photo": "foto", "title": "título", "head": "tabla comparativa",
+    "See price & dates": "Ver precio y fechas", "Switched to Spanish": "Cambió a español", "Switched to English": "Cambió a inglés",
+    "Opened photo": "Abrió la foto",
+    "View our bikes": "Ver las motos", "Our bikes": "Motos", "Rent now": "Rentar ya", "Find your bike": "Encuentra tu moto",
+    "See all reviews": "Ver todas las reseñas", "Contact us": "Contáctanos", "Show more reviews": "Ver más reseñas", "Compare": "Comparar",
+    "Rating badge": "Insignia de calificación", "All bikes": "Todas las motos", "Start over": "Empezar de nuevo", "Back": "Atrás", "Chat": "Chat",
+    "Logo": "Logo", "Q1 getting back into it": "Test: estoy retomando", "Q1 i ride regularly": "Test: ruedo con frecuencia", "Q1 very experienced": "Test: mucha experiencia",
+    "Q2 riding solo": "Test: voy solo", "Q2 bringing a passenger": "Test: llevo acompañante",
+    "Q3 cruising the city in style": "Test: pasear por la ciudad", "Q3 long days on the road": "Test: días largos de carretera", "Q3 a bit of everything": "Test: un poco de todo",
+    // devices (names from GoatCounter)
+    "Phones": "Teléfonos", "Large phones, small tablets": "Teléfonos grandes, tabletas pequeñas", "Tablets and small laptops": "Tabletas y laptops pequeñas",
+    "Tablets": "Tabletas", "Computer screens": "Computadoras", "Computer monitors": "Computadoras", "Computer monitors larger than HD": "Computadoras (pantalla grande)", "(unknown)": "(desconocido)",
+  };
+  const hashParams = () => new URLSearchParams(location.hash.slice(1));
+  const savedLang = (() => { try { return localStorage.getItem("mbr-admin-lang"); } catch (e) { return null; } })();
+  const hashLang = hashParams().get("lang");
+  const LANG = ["en", "es"].includes(hashLang) ? hashLang : savedLang || (/^es\b/i.test(navigator.language || "") ? "es" : "en");
+  const LOCALE = LANG === "es" ? "es-US" : "en-US";
+  const T = (en) => (LANG === "es" && ES[en]) || en;
+  document.documentElement.lang = LANG;
+  if (LANG === "es") {
+    // Static page text: translate each piece of text, placeholder and label found in the dictionary.
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const text = n.nodeValue.replace(/\s+/g, " ").trim();
+      if (text && ES[text] && !n.parentElement.closest("script")) n.nodeValue = n.nodeValue.replace(/^(\s*)[\s\S]*?(\s*)$/, `$1${ES[text]}$2`);
+    }
+    document.querySelectorAll("[placeholder]").forEach((el) => (el.placeholder = T(el.placeholder)));
+    document.querySelectorAll("#b-page option").forEach((o) => (o.textContent = o.textContent.replace(/^(.+) page$/, "Página de $1")));
+    document.title = "Portal del cliente | Miami Bikes Rentals";
+  }
+  const setLang = (l) => {
+    try { localStorage.setItem("mbr-admin-lang", l); } catch (e) {}
+    const h = hashParams();
+    if (h.has("lang")) {
+      h.set("lang", l);
+      history.replaceState(null, "", `${location.pathname}#${h.toString().replace(/^demo=/, "demo")}`);
+    }
+    location.reload();
+  };
+  document.querySelectorAll(".lang-btn").forEach((b) => {
+    b.textContent = LANG === "es" ? "English" : "Español";
+    b.addEventListener("click", () => setLang(LANG === "es" ? "en" : "es"));
+  });
+
   const fmt = (n) => Number(n || 0).toLocaleString("en-US");
   const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(a / b < 0.1 ? 1 : 0)}%` : "—");
 
@@ -33,7 +146,7 @@
   const copy = (text, msg) =>
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
       .then(() => toast(msg))
-      .catch(() => window.prompt("Copy this:", text));
+      .catch(() => window.prompt(T("Copy this:"), text));
 
   // ---------- Friendly names ----------
   const BIKES = Object.fromEntries((SITE.bikes || []).map((b) => [slug(b.name), b.name]));
@@ -52,18 +165,19 @@
     who: "Who it's for", "other-bikes": "Other bikes", "sticky-bar": "Booking bar (phone)", whatsapp: "WhatsApp button",
     contact: "Contact", footer: "Footer", page: "Page",
   };
-  const PAGES = { home: "Home", ...Object.fromEntries(Object.entries(BIKES).map(([k, v]) => [k, `${v} page`])) };
+  const pageName = (p) => (p === "home" ? T("Home") : BIKES[p] ? (LANG === "es" ? `Página de ${BIKES[p]}` : `${BIKES[p]} page`) : words(p));
+  const kindName = (k) => T(KINDS[k]);
   const words = (s) => String(s).replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase());
-  const sectionName = (s) => SECTIONS[s] || words(s);
+  const sectionName = (s) => (SECTIONS[s] ? T(SECTIONS[s]) : words(s));
   const clickName = (name) => {
     if (BIKES[name]) return BIKES[name];
     const m = name.match(/^(result-rent|result-details|result)-(.+)$/) || name.match(/^(.+)-(details|photo|title|head)$/);
-    if (m && BIKES[m[2]]) return `Quiz ${m[1] === "result" ? "recommended" : m[1] === "result-rent" ? "→ rent" : "→ details"}: ${BIKES[m[2]]}`;
-    if (m && BIKES[m[1]]) return `${BIKES[m[1]]} — ${m[2] === "details" ? "photos & details" : m[2]}`;
-    if (name === "rent-top" || name === "rent-sticky") return "See price & dates";
-    if (/^language-/.test(name)) return `Switched to ${name.endsWith("es") ? "Spanish" : "English"}`;
-    if (name.startsWith("photo-")) return `Opened photo: ${words(name.slice(6))}`;
-    return words(name);
+    if (m && BIKES[m[2]]) return `${T(m[1] === "result" ? "Quiz recommended" : m[1] === "result-rent" ? "Quiz → rent" : "Quiz → details")}: ${BIKES[m[2]]}`;
+    if (m && BIKES[m[1]]) return `${BIKES[m[1]]} — ${T(m[2] === "details" ? "photos & details" : m[2])}`;
+    if (name === "rent-top" || name === "rent-sticky") return T("See price & dates");
+    if (/^language-/.test(name)) return T(name.endsWith("es") ? "Switched to Spanish" : "Switched to English");
+    if (name.startsWith("photo-")) return `${T("Opened photo")}: ${words(name.slice(6))}`;
+    return T(words(name));
   };
   const parseEvent = (h) => {
     const p = h.path.split("/");
@@ -83,8 +197,8 @@
       headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
     });
     if (res.status === 401 || res.status === 403) throw Object.assign(new Error("auth"), { auth: true });
-    if (res.status === 429) throw new Error("Too many requests — wait a minute and refresh.");
-    if (!res.ok) throw new Error(`The analytics service answered ${res.status}.`);
+    if (res.status === 429) throw new Error(T("Too many requests — wait a minute and refresh."));
+    if (!res.ok) throw new Error(`${T("The analytics service answered")} ${res.status}.`);
     return res.json();
   };
 
@@ -102,12 +216,12 @@
   };
   const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const dayLabel = (key, opts = { month: "short", day: "numeric" }) =>
-    new Date(key + "T12:00:00").toLocaleDateString("en-US", opts);
+    new Date(key + "T12:00:00").toLocaleDateString(LOCALE, opts);
 
   // ---------- Rendering helpers ----------
   const bars = (el, rows, opts = {}) => {
     if (!rows.length) {
-      el.innerHTML = `<p class="empty">${esc(opts.empty || "No data for this period yet.")}</p>`;
+      el.innerHTML = `<p class="empty">${esc(T(opts.empty || "No data for this period yet."))}</p>`;
       return;
     }
     const max = Math.max(...rows.map((r) => r.count), 1);
@@ -123,7 +237,7 @@
       .join("")}</ul>`;
   };
   const statRows = (stats, fallback) =>
-    (stats || []).map((s) => ({ name: s.name || fallback, count: s.count })).filter((r) => r.count > 0);
+    (stats || []).map((s) => ({ name: T(s.name || fallback), count: s.count })).filter((r) => r.count > 0);
 
   // Line chart: two series on one count axis, crosshair + tooltip on hover.
   const lineChart = (el, days, series) => {
@@ -192,7 +306,7 @@
     const { start, end, params } = range();
     $("#range-label").textContent =
       DAYS === 1
-        ? `Today, ${dayLabel(dayKey(start), { weekday: "long", month: "long", day: "numeric" })}`
+        ? `${T("Today")}, ${dayLabel(dayKey(start), { weekday: "long", month: "long", day: "numeric" })}`
         : `${dayLabel(dayKey(start), { month: "long", day: "numeric", year: "numeric" })} – ${dayLabel(dayKey(new Date()), { month: "long", day: "numeric", year: "numeric" })}`;
     document.querySelectorAll("#range button").forEach((b) => b.classList.toggle("on", Number(b.dataset.days) === DAYS));
     $("#app").classList.add("loading");
@@ -209,9 +323,9 @@
       STATE = { params, start, end, total, hits: hits.hits || [], refs, campaigns, locations, sizes };
       render();
     } catch (err) {
-      if (err.auth) return signOut("That access key was not accepted. Ask for a new portal link.");
+      if (err.auth) return signOut(T("That access key was not accepted. Ask for a new portal link."));
       $("#load-error").textContent =
-        err.message === "Failed to fetch" ? "Could not reach the analytics service. Check your connection and refresh." : err.message;
+        err.message === "Failed to fetch" ? T("Could not reach the analytics service. Check your connection and refresh.") : err.message;
       $("#load-error").hidden = false;
     } finally {
       $("#app").classList.remove("loading");
@@ -228,10 +342,10 @@
       total && typeof total.total === "number" ? Math.max(0, total.total - (total.total_events || 0)) : pages.reduce((a, h) => a + h.count, 0);
 
     $("#kpis").innerHTML = [
-      ["Visitors", fmt(visitors), "People who visited the site"],
-      ["Clicks", fmt(clicks), `${visitors ? (clicks / visitors).toFixed(1) : "0"} per visitor`],
-      ["Booking clicks", fmt(bookings), "Sent to a bike on Riders Share"],
-      ["Booking rate", pct(bookings, visitors), "Visitors who clicked to book"],
+      [T("Visitors"), fmt(visitors), T("People who visited the site")],
+      [T("Clicks"), fmt(clicks), `${visitors ? (clicks / visitors).toFixed(1) : "0"} ${T("per visitor")}`],
+      [T("Booking clicks"), fmt(bookings), T("Sent to a bike on Riders Share")],
+      [T("Booking rate"), pct(bookings, visitors), T("Visitors who clicked to book")],
     ]
       .map(([k, v, s]) => `<div class="kpi"><p>${k}</p><strong>${v}</strong><small>${s}</small></div>`)
       .join("");
@@ -245,8 +359,8 @@
       return days.map((d) => m[d]);
     };
     lineChart($("#trend"), days, [
-      { name: "Visitors", color: "#4a8cf0", values: perDay(pages) },
-      { name: "Clicks", color: "#f0600a", values: perDay(events) },
+      { name: T("Visitors"), color: "#4a8cf0", values: perDay(pages) },
+      { name: T("Clicks"), color: "#f0600a", values: perDay(events) },
     ]);
 
     // Bookings by bike
@@ -255,12 +369,14 @@
       list.forEach((h) => { const k = keyFn(h); m.set(k, (m.get(k) || 0) + h.count); });
       return [...m].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
     };
-    bars($("#by-bike"), group(events.filter((h) => h.kind === "booking"), (h) => clickName(h.name)), {
+    // A booking click belongs to a bike whether it came from a card, the quiz or that bike's own page.
+    const bikeOf = (h) => BIKES[h.name] || BIKES[h.name.replace(/^result-rent-/, "")] || BIKES[h.page] || clickName(h.name);
+    bars($("#by-bike"), group(events.filter((h) => h.kind === "booking"), bikeOf), {
       empty: "No booking clicks in this period yet.",
     });
     bars(
       $("#by-section"),
-      group(events.filter((h) => h.kind !== "other"), (h) => `${PAGES[h.page] || words(h.page)} › ${sectionName(h.section)}`).slice(0, 10),
+      group(events.filter((h) => h.kind !== "other"), (h) => `${pageName(h.page)} › ${sectionName(h.section)}`).slice(0, 10),
       { empty: "No clicks in this period yet." }
     );
 
@@ -268,7 +384,7 @@
     const kinds = ["all", ...Object.keys(KINDS).filter((k) => events.some((h) => h.kind === k))];
     if (!kinds.includes(FILTER)) FILTER = "all";
     $("#kind-filter").innerHTML = kinds
-      .map((k) => `<button type="button" data-kind="${k}" class="${k === FILTER ? "on" : ""}">${k === "all" ? "All" : KINDS[k]}</button>`)
+      .map((k) => `<button type="button" data-kind="${k}" class="${k === FILTER ? "on" : ""}">${k === "all" ? T("All") : kindName(k)}</button>`)
       .join("");
     renderTable(events);
 
@@ -290,13 +406,13 @@
           .map(
             (h) => `<tr class="row" tabindex="0" data-id="${esc(h.path_id)}" aria-expanded="false">
           <td class="what">${esc(h.kind === "other" ? h.path : clickName(h.name))}<small>${esc(h.title || "")}</small></td>
-          <td><span class="badge ${esc(h.kind)}">${esc(KINDS[h.kind])}</span></td>
-          <td class="where">${h.kind === "other" ? "—" : `${esc(PAGES[h.page] || words(h.page))} › ${esc(sectionName(h.section))}`}</td>
+          <td><span class="badge ${esc(h.kind)}">${esc(kindName(h.kind))}</span></td>
+          <td class="where">${h.kind === "other" ? "—" : `${esc(pageName(h.page))} › ${esc(sectionName(h.section))}`}</td>
           <td class="num"><div class="count"><span class="mini"><i style="width:${((h.count / max) * 100).toFixed(1)}%"></i></span>${fmt(h.count)}</div></td>
         </tr>`
           )
           .join("")
-      : `<tr><td colspan="4" class="empty">No clicks in this period yet.</td></tr>`;
+      : `<tr><td colspan="4" class="empty">${T("No clicks in this period yet.")}</td></tr>`;
   };
 
   const toggleDetail = async (tr) => {
@@ -308,13 +424,13 @@
     tr.setAttribute("aria-expanded", "true");
     const detail = document.createElement("tr");
     detail.className = "detail";
-    detail.innerHTML = `<td colspan="4"><h3>Where these clicks came from</h3><div><p class="empty">Loading…</p></div></td>`;
+    detail.innerHTML = `<td colspan="4"><h3>${T("Where these clicks came from")}</h3><div><p class="empty">${T("Loading…")}</p></div></td>`;
     tr.after(detail);
     try {
       const res = await api(`/stats/hits/${encodeURIComponent(tr.dataset.id)}`, { ...STATE.params, limit: 10 });
       bars(detail.querySelector("div"), statRows(res.refs, "Direct (typed the address, bookmarks, apps)"), { alt: true });
     } catch (e) {
-      detail.querySelector("div").innerHTML = `<p class="empty">Could not load sources: ${esc(e.message)}</p>`;
+      detail.querySelector("div").innerHTML = `<p class="empty">${T("Could not load sources:")} ${esc(e.message)}</p>`;
     }
   };
 
@@ -337,7 +453,7 @@
     $("#app").hidden = false;
     $("#demo-banner").hidden = !DEMO;
     $("#share-btn").hidden = DEMO;
-    $("#signout-btn").textContent = DEMO ? "Exit preview" : "Sign out";
+    $("#signout-btn").textContent = T(DEMO ? "Exit preview" : "Sign out");
     buildLink();
     load();
   };
@@ -347,8 +463,9 @@
     $("#login-error").textContent = msg || "";
     $("#login-error").hidden = !msg;
     if (!CODE) {
-      $("#login-error").textContent =
-        "Tracking is not switched on yet: add the GoatCounter code to js/site-data.js (see README). You can still preview with sample data.";
+      $("#login-error").textContent = T(
+        "Tracking is not switched on yet: add the GoatCounter code to js/site-data.js (see README). You can still preview with sample data."
+      );
       $("#login-error").hidden = false;
     }
   };
@@ -361,8 +478,8 @@
   };
 
   const route = () => {
-    const hash = new URLSearchParams(location.hash.slice(1));
-    if (location.hash === "#demo") {
+    const hash = hashParams();
+    if (hash.has("demo")) {
       DEMO = true;
       return showApp();
     }
@@ -391,7 +508,7 @@
   $("#signout-btn").addEventListener("click", () => signOut());
   $("#demo-exit").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
   $("#share-btn").addEventListener("click", () =>
-    copy(`${location.origin}${location.pathname}#key=${encodeURIComponent(KEY)}`, "Portal link copied — anyone with it can view these stats.")
+    copy(`${location.origin}${location.pathname}#key=${encodeURIComponent(KEY)}&lang=${LANG}`, T("Portal link copied — anyone with it can view these stats."))
   );
   $("#range").addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -412,7 +529,7 @@
     if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleDetail(tr); }
   });
   $("#builder-form").addEventListener("input", buildLink);
-  $("#b-copy").addEventListener("click", () => copy($("#b-url").textContent, "Tracked link copied."));
+  $("#b-copy").addEventListener("click", () => copy($("#b-url").textContent, T("Tracked link copied.")));
   let resizeT;
   window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => STATE && render(), 150); });
   window.addEventListener("hashchange", route);
