@@ -9,6 +9,10 @@
 (function () {
   const SITE = window.SITE || {};
   const CODE = (SITE.analytics || {}).goatcounter || "";
+  // GoatCounter's API does not allow calls from other websites (no CORS), so the browser blocks a
+  // direct call. The portal reads through a small relay (relay/goatcounter-relay.js) when one is set.
+  const RELAY = ((SITE.analytics || {}).statsRelay || "").replace(/\/+$/, "");
+  const API_BASE = RELAY || `https://${CODE}.goatcounter.com`;
   const KEY_STORE = "mbr-admin-key";
   const $ = (s) => document.querySelector(s);
   const esc = (s) =>
@@ -205,7 +209,7 @@
   const api = async (path, params = {}) => {
     if (DEMO) return Demo.api(path, params);
     const q = new URLSearchParams(params).toString();
-    const res = await fetch(`https://${CODE}.goatcounter.com/api/v0${path}${q ? "?" + q : ""}`, {
+    const res = await fetch(`${API_BASE}/api/v0${path}${q ? "?" + q : ""}`, {
       headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
     });
     if (res.status === 401 || res.status === 403) throw Object.assign(new Error("auth"), { auth: true });

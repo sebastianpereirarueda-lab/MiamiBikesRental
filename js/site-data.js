@@ -16,6 +16,10 @@ window.SITE = {
   analytics: {
     goatcounter: "miamibikesrentals",
     ga4: "",
+    // Address of the free Cloudflare relay the client portal (/admin/) reads its numbers through,
+    // e.g. "https://mbr-stats.YOURNAME.workers.dev". GoatCounter does not let a web page read its
+    // API directly, so the portal needs this. See README "Client portal relay".
+    statsRelay: "",
   },
 
   // Sections waiting for the owner's approval. While false, a section is hidden from the

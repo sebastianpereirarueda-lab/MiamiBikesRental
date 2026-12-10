@@ -58,6 +58,14 @@ at `/admin/#demo`. It is not linked from the site and is hidden from search engi
    never sent to any server, but anyone holding the link can view the stats. To revoke access, delete the key in
    GoatCounter and send a new link.
 
+**Client portal relay (needed for the portal to load real numbers)**
+GoatCounter's API does not allow web pages on other sites to read it (no CORS), so the portal reads
+through a free Cloudflare Worker:
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Create Worker**, name it `mbr-stats`, **Deploy**.
+2. **Edit code**, replace everything with `relay/goatcounter-relay.js`, **Deploy**.
+3. Copy the worker address (like `https://mbr-stats.NAME.workers.dev`) into `statsRelay` in
+   `js/site-data.js` and push. The relay stores no key; the portal link's key is still what signs in.
+
 **Google Analytics 4 (optional, in addition)**: put the `G-XXXXXXX` ID in `ga4`. Clicks arrive as
 `booking_click` / `site_click` events with `link_label`, `link_url`, `traffic_source` and `campaign`
 parameters. The portal reads GoatCounter only.
