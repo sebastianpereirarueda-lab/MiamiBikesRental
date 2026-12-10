@@ -206,16 +206,33 @@
   // ---------- API ----------
   let KEY = null;
   let DEMO = false;
-  const api = async (path, params = {}) => {
+  // GoatCounter limits how fast its API can be called, so requests go out one at a time with a short
+  // gap, and a "too many requests" answer is retried a few times before the portal gives up.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let queue = Promise.resolve();
+  const api = (path, params = {}) => {
     if (DEMO) return Demo.api(path, params);
-    const q = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/api/v0${path}${q ? "?" + q : ""}`, {
-      headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-    });
-    if (res.status === 401 || res.status === 403) throw Object.assign(new Error("auth"), { auth: true });
-    if (res.status === 429) throw new Error(T("Too many requests — wait a minute and refresh."));
-    if (!res.ok) throw new Error(`${T("The analytics service answered")} ${res.status}.`);
-    return res.json();
+    const run = async () => {
+      const q = new URLSearchParams(params).toString();
+      for (let attempt = 0; ; attempt++) {
+        const res = await fetch(`${API_BASE}/api/v0${path}${q ? "?" + q : ""}`, {
+          headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+        });
+        if (res.status === 401 || res.status === 403) throw Object.assign(new Error("auth"), { auth: true });
+        if (res.status === 429 && attempt < 4) {
+          const wait = Number(res.headers.get("Retry-After")) || 0;
+          await sleep(Math.min(Math.max(wait * 1000, 1000 * (attempt + 1)), 8000));
+          continue;
+        }
+        if (res.status === 429) throw new Error(T("Too many requests — wait a minute and refresh."));
+        if (!res.ok) throw new Error(`${T("The analytics service answered")} ${res.status}.`);
+        await sleep(350);
+        return res.json();
+      }
+    };
+    const result = queue.then(run);
+    queue = result.catch(() => {});
+    return result;
   };
 
   // ---------- Date range ----------
