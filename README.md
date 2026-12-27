@@ -20,10 +20,14 @@ Each text has its Spanish version next to it (`es`). Fixed interface text in Spa
 `js/site-data.js`. Adding a bike means copying one of those files, changing the title, description and
 `data-bike` to the new bike, and adding the page to `sitemap.xml`.
 
-**3D bikes**: the turning bikes in "Our Bikes" are the real photos, cut out. Each bike needs two files in
-`assets/bikes3d/`, named after its page: `<bike-name>-cut.webp` (the bike on a transparent background) and
-`<bike-name>-depth.webp` (grey picture of the same shape: light = close, dark = far). Without them the card shows
-the bike's normal photo. `js/bike3d.js` does the turning; visitors with "reduce motion" on see a still picture.
+**3D bikes**: the bikes in "Our Bikes" are the real photos, prepared as studio shots. Each bike needs three files in
+`assets/bikes3d/`, named after its page: `<bike-name>.webp` (1500 px wide, transparent, with its floor shadow),
+`<bike-name>-sm.webp` (the same at 800 px) and `<bike-name>-depth.webp` (grey picture of the same shape: light = close,
+dark = far). Without them the card shows the bike's normal photo. `js/bike3d.js` does the turning; visitors with
+"reduce motion" on see a still picture.
+
+**Full 360 turn**: put the frames of a walk-around video in `assets/spin/<bike-name>/` as `01.jpg`, `02.jpg`… and add
+`spin: { path: "assets/spin/<bike-name>/", frames: 36 }` to that bike in `js/site-data.js`.
 
 **Language**: English by default; Spanish for Spanish-language browsers, the menu toggle, or `?lang=es`.
 

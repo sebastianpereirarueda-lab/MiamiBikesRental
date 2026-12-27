@@ -106,16 +106,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .specs dd { font-size: 11px; font-weight: 600; }
 .bike-body .btn { margin-top: auto; }
 
-/* 3D stage: the bike cut out of its photo, on a lit turntable (js/bike3d.js turns it) */
-.stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: radial-gradient(ellipse 60% 26% at 50% 88%, rgba(255,106,13,.26), transparent 70%), radial-gradient(ellipse at 50% 38%, #2b303b 0%, #191c23 48%, #0f1116 100%); }
+/* 3D stage: each bike as a studio shot on a dark floor (js/bike3d.js turns it) */
+.stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: radial-gradient(ellipse 70% 60% at 50% 42%, #545b68 0%, #363b46 42%, rgba(24,27,33,0) 100%), linear-gradient(#1a1d24 0%, #1d2027 62%, #15171c 74%, #101216 100%); }
 .stage::after { display: none; }
-.bike-media.stage .cut { position: absolute; left: 4%; top: 16%; width: 92%; height: 72%; object-fit: contain; object-position: center bottom; transition: none; z-index: 1; }
+.bike-media.stage .cut { position: absolute; left: 0; top: 11%; width: 100%; height: 89%; object-fit: contain; object-position: center bottom; transition: none; z-index: 1; }
 .bike-card:hover .stage .cut { transform: none; }
 .stage .bike3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; }
 .stage.is-3d .bike3d { opacity: 1; }
 .stage.is-3d .cut { opacity: 0; }
-.stage-ring { position: absolute; left: 9%; right: 9%; bottom: 7%; aspect-ratio: 5/1; border-radius: 50%; border: 1px solid rgba(255,106,13,.55); box-shadow: 0 0 26px rgba(255,106,13,.28), inset 0 0 26px rgba(255,106,13,.22); background: radial-gradient(ellipse, rgba(255,138,42,.12), transparent 70%); }
-.stage-shadow { position: absolute; left: 16%; right: 16%; bottom: 10%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.8), transparent 70%); }
 .stage .badge, .stage .bike-tag { z-index: 2; }
 .stage .bike-tag { top: 13px; bottom: auto; max-width: 60%; }
 

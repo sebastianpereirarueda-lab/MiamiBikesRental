@@ -1,19 +1,22 @@
 /* 3D bikes in the "Our Bikes" section.
- * Each bike is its own photo, cut out (assets/bikes3d/<bike>-cut.webp), pushed into relief by a depth map
- * (<bike>-depth.webp) and swayed slowly. Move the mouse over it, or drag it sideways, to turn it.
+ * Each bike is its own photo as a studio shot (assets/bikes3d/<bike>.webp, with its floor shadow and reflection),
+ * given depth by a depth map (<bike>-depth.webp) and turned gently. Move the mouse over it, or drag it sideways.
+ * A bike with "spin" in js/site-data.js uses real walk-around frames instead and turns all the way round.
  * No library: plain WebGL. One hidden drawing surface serves every bike, and only bikes on screen are drawn.
- * Without WebGL, with "reduce motion" on, or if anything here fails, the still cut-out stays in place. */
+ * Without WebGL, with "reduce motion" on, or if anything here fails, the still picture stays in place. */
 (function () {
   const stages = [...document.querySelectorAll("[data-bike3d]")];
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (!stages.length || calm.matches || !("IntersectionObserver" in window)) return;
 
   const surface = document.createElement("canvas");
-  const gl = surface.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
+  const options = { alpha: true, antialias: true, premultipliedAlpha: true };
+  const gl2 = surface.getContext("webgl2", options);
+  const gl = gl2 || surface.getContext("webgl", options);
   if (!gl || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) return;
 
   const VERT = `
-    attribute vec2 uv; uniform sampler2D depth; uniform vec2 size, stage, centre; uniform float yaw, pitch, relief, bob;
+    attribute vec2 uv; uniform sampler2D depth; uniform vec2 size, stage, centre; uniform float yaw, pitch, relief;
     varying vec2 vUv;
     void main() {
       vUv = uv;
@@ -22,22 +25,16 @@
       p = vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x);
       p = vec3(p.x, cp * p.y - sp * p.z, cp * p.z + sp * p.y);
       float cam = 3.4 * max(size.x, size.y), w = (cam - p.z) / cam;
-      vec2 at = centre + vec2(p.x, p.y + bob) / w;
+      vec2 at = centre + p.xy / w;
       gl_Position = vec4(at / stage * 2. * w, -p.z / cam * w, w);
     }`;
   const FRAG = `
     precision mediump float;
-    uniform sampler2D photo, depth; uniform float yaw, pass, light, relief; varying vec2 vUv;
+    uniform sampler2D photo; uniform float light; varying vec2 vUv;
     void main() {
       vec4 c = texture2D(photo, vUv);
-      if (pass < .5 ? c.a < .6 : c.a >= .6 || c.a < .01) discard;
-      vec2 e = vec2(.008, 0.);
-      vec3 n = normalize(vec3(texture2D(depth, vUv - e.xy).r - texture2D(depth, vUv + e.xy).r,
-                              texture2D(depth, vUv + e.yx).r - texture2D(depth, vUv - e.yx).r, .10));
-      vec3 l = normalize(vec3(light, .55, .8));
-      float d = max(dot(n, l), 0.), s = pow(max(dot(n, normalize(l + vec3(0., 0., 1.))), 0.), 18.);
-      vec3 rgb = c.rgb * (.80 + .34 * d) + c.a * vec3(1., .72, .5) * s * .05;
-      gl_FragColor = vec4(min(rgb, vec3(c.a)), c.a);
+      float glow = 1. + .10 * smoothstep(.45, 0., abs(vUv.x - light)); // a soft light that passes over as it turns
+      gl_FragColor = vec4(min(c.rgb * glow, vec3(c.a)), c.a);
     }`;
   const shader = (type, src) => {
     const s = gl.createShader(type);
@@ -52,10 +49,10 @@
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
   gl.useProgram(prog);
   const U = {};
-  "photo depth size stage centre yaw pitch relief bob pass light".split(" ").forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+  "photo depth size stage centre yaw pitch relief light".split(" ").forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
 
   // One shared grid, stretched over each photo.
-  const N = 180;
+  const N = 90;
   const points = [];
   const faces = [];
   for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) points.push(x / N, y / N);
@@ -71,7 +68,6 @@
   const at = gl.getAttribLocation(prog, "uv");
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1i(U.photo, 0);
@@ -84,7 +80,7 @@
       i.onerror = no;
       i.src = src;
     });
-  const texture = (img) => {
+  const texture = (img, sharp) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -92,35 +88,70 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    if (sharp && gl2) { // clean edges when the picture is drawn small
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      const fine = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (fine) gl.texParameterf(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    }
     return t;
   };
 
-  const SWING = 0.36; // how far a bike turns by itself, in radians (about 20 degrees each way)
-  const REACH = 0.46; // how far a visitor can turn it
+  const SWING = 0.13; // how far a bike turns by itself, in radians: small on purpose, so the photo never looks bent
+  const REACH = 0.24; // how far a visitor can turn it
   const bikes = stages.map((el, i) => ({
-    el, i, img: el.querySelector(".cut"), shadow: el.querySelector(".stage-shadow"),
+    el, i, img: el.querySelector(".cut"), spin: Number(el.dataset.spinFrames) || 0,
     relief: Number(el.dataset.relief) || 0.3, seen: false, turn: 0, want: null, hold: 0,
   }));
+
+  const addCanvas = (b) => {
+    b.canvas = document.createElement("canvas");
+    b.canvas.className = "bike3d";
+    b.canvas.setAttribute("aria-hidden", "true");
+    b.ctx = b.canvas.getContext("2d");
+    b.img.after(b.canvas);
+  };
+
+  // Walk-around frames: 01.jpg, 02.jpg… in the bike's "spin" folder, filling the stage.
+  const startSpin = async (b) => {
+    const names = Array.from({ length: b.spin }, (_, n) => `${b.el.dataset.spin}${String(n + 1).padStart(2, "0")}.jpg`);
+    b.frames = await Promise.all(names.map(load));
+    addCanvas(b);
+    b.at = 0;
+    b.photo = true;
+  };
+  const drawSpin = (b, now) => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.round(b.el.clientWidth * dpr), H = Math.round(b.el.clientHeight * dpr);
+    if (b.canvas.width !== W || b.canvas.height !== H) { b.canvas.width = W; b.canvas.height = H; }
+    const step = Math.min(now - (b.last || now), 60);
+    b.last = now;
+    if (b.want === null) b.at += (step / 14000) * b.spin; // one slow turn every 14 seconds
+    else b.at += ((b.want - (b.from || 0)) / (2 * REACH)) * b.spin, b.from = b.want;
+    if (b.want === null) b.from = undefined;
+    const f = b.frames[((Math.round(b.at) % b.spin) + b.spin) % b.spin];
+    const k = Math.max(W / f.naturalWidth, H / f.naturalHeight), w = f.naturalWidth * k, h = f.naturalHeight * k;
+    b.ctx.drawImage(f, (W - w) / 2, (H - h) / 2, w, h);
+    if (!b.live) { b.live = true; b.el.classList.add("is-3d"); }
+  };
 
   const start = async (b) => {
     if (b.started) return;
     b.started = true;
     try {
+      if (b.spin) return await startSpin(b);
       const [photo, depth] = await Promise.all([load(b.img.currentSrc || b.img.src), load(b.el.dataset.bike3d)]);
-      b.photo = texture(photo);
+      b.photo = texture(photo, true);
       b.depth = texture(depth);
       b.ratio = photo.naturalWidth / photo.naturalHeight;
-      b.canvas = document.createElement("canvas");
-      b.canvas.className = "bike3d";
-      b.canvas.setAttribute("aria-hidden", "true");
-      b.ctx = b.canvas.getContext("2d");
-      b.img.after(b.canvas);
+      addCanvas(b);
     } catch (e) {
       b.photo = null; // the still picture stays
     }
   };
 
   const draw = (b, now) => {
+    if (b.spin) return drawSpin(b, now);
     const box = b.el.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = Math.round(b.el.clientWidth * dpr), H = Math.round(b.el.clientHeight * dpr);
@@ -137,7 +168,6 @@
     b.hold += ((b.want === null ? 0 : 1) - b.hold) * 0.07;
     if (b.want !== null) b.turn += (b.want - b.turn) * 0.12;
     const yaw = idle * (1 - b.hold) + b.turn * b.hold;
-    const bob = (Math.sin(t * 1.1) * 0.5 + 0.5) * h * 0.018;
 
     if (surface.width < W || surface.height < H) {
       surface.width = Math.max(surface.width, W);
@@ -147,7 +177,7 @@
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(0, surface.height - H, W, H);
     gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, b.photo);
     gl.activeTexture(gl.TEXTURE1);
@@ -156,21 +186,12 @@
     gl.uniform2f(U.stage, W, H);
     gl.uniform2f(U.centre, cx, cy);
     gl.uniform1f(U.yaw, yaw);
-    gl.uniform1f(U.pitch, 0.03 + Math.sin(t * 0.4) * 0.015);
+    gl.uniform1f(U.pitch, 0);
     gl.uniform1f(U.relief, b.relief);
-    gl.uniform1f(U.bob, bob);
-    gl.uniform1f(U.light, 0.9 - yaw * 2.6);
-    // Solid parts first, then glass and soft edges over them.
-    gl.depthMask(true);
-    gl.uniform1f(U.pass, 0);
+    gl.uniform1f(U.light, 0.5 - (yaw / REACH) * 0.75);
     gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
-    gl.depthMask(false);
-    gl.uniform1f(U.pass, 1);
-    gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_SHORT, 0);
-    gl.depthMask(true);
     b.ctx.clearRect(0, 0, W, H);
     b.ctx.drawImage(surface, 0, 0, W, H, 0, 0, W, H);
-    if (b.shadow) b.shadow.style.transform = `translateX(${(-yaw * 6).toFixed(2)}%) scale(${(1 - Math.abs(yaw) * 0.18 - bob / h * 3).toFixed(3)}, 1)`;
     if (!b.live) { b.live = true; b.el.classList.add("is-3d"); }
   };
 

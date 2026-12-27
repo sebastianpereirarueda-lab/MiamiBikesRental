@@ -45,8 +45,8 @@ window.SITE = {
 
   // Each bike gets its own page (rent-<bike-name>-miami.html). "photos" are extra pictures for
   // that page, "video" an optional mp4. "es" holds the Spanish text.
-  // The turning 3D picture on the home page comes from assets/bikes3d/ (see README "3D bikes");
-  // "relief" is how deep it looks, from about 0.15 (photo from the side) to 0.4 (photo from the front).
+  // The 3D picture on the home page comes from assets/bikes3d/ (see README "3D bikes"). "relief" is how deep it looks.
+  // For a full 360 turn, film a walk around the bike and add: spin: { path: "assets/spin/<bike-name>/", frames: 36 }
   bikes: [
     {
       tag: "The Globetrotter",
@@ -82,7 +82,7 @@ window.SITE = {
       },
       year: 2025,
       image: "assets/images/bmw-r1300gs.jpg",
-      relief: 0.36,
+      relief: 0.34,
       description:
         "Built to go the distance. BMW's 1300cc boxer pulls hard and stays calm at highway speed, with cruise control and hard cases for the run down to Key West.",
       specs: [
@@ -126,7 +126,7 @@ window.SITE = {
       },
       year: 2023,
       image: "assets/images/bmw-r-ninet-scrambler.jpg",
-      relief: 0.4,
+      relief: 0.34,
       description:
         "Retro soul, modern muscle. The R nineT Scrambler blends classic boxer character with everyday capability — the perfect Miami cruiser.",
       specs: [
@@ -170,7 +170,7 @@ window.SITE = {
       },
       year: 2026,
       image: "assets/images/honda-nt1100.jpg",
-      relief: 0.17,
+      relief: 0.24,
       description:
         "Long-haul luxury meets Miami style. DCT transmission, top case included — everything you need to explore South Florida.",
       specs: [
@@ -214,7 +214,7 @@ window.SITE = {
       },
       year: 2026,
       image: "assets/images/harley-nightster.jpg",
-      relief: 0.28,
+      relief: 0.34,
       description:
         "Raw American muscle. The Nightster is built for the ride, not the destination. Cruiser attitude with modern performance.",
       specs: [
@@ -258,7 +258,7 @@ window.SITE = {
       },
       year: 2024,
       image: "assets/images/bmw-f800gs.jpg",
-      relief: 0.16,
+      relief: 0.24,
       description:
         "Adventure-ready and street-savvy. The F 800 GS conquers Miami streets and Florida backroads with equal confidence. Top case included.",
       specs: [

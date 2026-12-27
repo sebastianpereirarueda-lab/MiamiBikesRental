@@ -11,9 +11,8 @@
     .map(
       (b) => `
     <article class="bike-card${b.isNew ? " is-new" : ""}">
-      <a class="bike-media stage" href="${bikePage(b)}" data-track="${slug(b.name)}-photo" data-bike3d="assets/bikes3d/${slug(b.name)}-depth.webp" data-relief="${esc(b.relief || 0.3)}">
-        <span class="stage-ring" aria-hidden="true"></span><span class="stage-shadow" aria-hidden="true"></span>
-        <img class="cut" src="assets/bikes3d/${slug(b.name)}-cut.webp" alt="${esc(b.name)}" loading="lazy" draggable="false" data-photo="${esc(b.image)}" onerror="this.onerror=null;this.src=this.dataset.photo;this.parentNode.className='bike-media'" />
+      <a class="bike-media stage" href="${bikePage(b)}" data-track="${slug(b.name)}-photo" data-bike3d="assets/bikes3d/${slug(b.name)}-depth.webp" data-relief="${esc(b.relief || 0.3)}"${b.spin ? ` data-spin="${esc(b.spin.path)}" data-spin-frames="${esc(b.spin.frames)}"` : ""}>
+        <img class="cut" src="assets/bikes3d/${slug(b.name)}.webp" srcset="assets/bikes3d/${slug(b.name)}-sm.webp 800w, assets/bikes3d/${slug(b.name)}.webp 1500w" sizes="${b.isNew ? "(min-width: 860px) 680px, 100vw" : "(min-width: 1060px) 290px, (min-width: 560px) 50vw, 100vw"}" alt="${esc(b.name)}" loading="lazy" draggable="false" data-photo="${esc(b.image)}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.photo;this.parentNode.className='bike-media'" />
         <span class="badge">${b.isNew ? `${esc(t("bike.new", "New"))} · ` : ""}${esc(b.year)}</span>
         <span class="bike-tag">${esc(pick(b, "tag"))}</span>
       </a>
