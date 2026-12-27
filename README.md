@@ -20,6 +20,11 @@ Each text has its Spanish version next to it (`es`). Fixed interface text in Spa
 `js/site-data.js`. Adding a bike means copying one of those files, changing the title, description and
 `data-bike` to the new bike, and adding the page to `sitemap.xml`.
 
+**3D bikes**: the turning bikes in "Our Bikes" are the real photos, cut out. Each bike needs two files in
+`assets/bikes3d/`, named after its page: `<bike-name>-cut.webp` (the bike on a transparent background) and
+`<bike-name>-depth.webp` (grey picture of the same shape: light = close, dark = far). Without them the card shows
+the bike's normal photo. `js/bike3d.js` does the turning; visitors with "reduce motion" on see a still picture.
+
 **Language**: English by default; Spanish for Spanish-language browsers, the menu toggle, or `?lang=es`.
 
 ## Click tracking & the client portal
@@ -76,6 +81,7 @@ Put these files in place (names must match, or edit the paths in `js/site-data.j
 | File | Used for |
 |---|---|
 | `assets/images/logo.jpg` / `logo-icon.png` | Logo (hero + contact) / round icon (nav, footer) |
+| `assets/images/bmw-r1300gs.jpg` (`-2`, `-3`) | BMW R 1300 GS photos |
 | `assets/images/bmw-r-ninet-scrambler.jpg` | Bike card |
 | `assets/images/honda-nt1100.jpg` | Bike card |
 | `assets/images/harley-nightster.jpg` | Bike card |

@@ -6,7 +6,7 @@
   const b = S.bikes.find((x) => slug(x.name) === document.body.dataset.bike);
   if (!b) return location.replace("index.html#bikes");
 
-  const media = [{ type: "image", src: b.image, label: b.name }]
+  const media = [{ type: "image", src: b.image, label: b.name, wide: (b.photos || []).length === 2 }]
     .concat((b.photos || []).map((src, i) => ({ type: "image", src, label: `${b.name} ${i + 2}` })))
     .concat(b.video ? [{ type: "video", src: b.video, label: `${b.name} video` }] : []);
   const reviews = S.reviews.filter((r) => r.bike.includes(b.match));

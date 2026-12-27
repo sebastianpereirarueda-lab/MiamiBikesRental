@@ -229,7 +229,7 @@
     </figure>`;
 
   MBR.mediaItem = (g, i) => `
-    <button class="gallery-item" data-index="${i}" data-track="photo-${MBR.slug(g.label)}" aria-label="Open ${MBR.esc(g.label)}">
+    <button class="gallery-item${g.wide ? " wide" : ""}" data-index="${i}" data-track="photo-${MBR.slug(g.label)}" aria-label="Open ${MBR.esc(g.label)}">
       ${
         g.type === "video"
           ? `<video src="${MBR.esc(g.src)}" muted loop playsinline preload="metadata"></video><span class="play">▶</span>`

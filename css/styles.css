@@ -86,7 +86,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .stars { color: var(--orange); letter-spacing: 2px; }
 
 /* Bikes */
-.bike-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.bike-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .bike-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1060px) { .bike-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .bike-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: transform .25s, border-color .25s, box-shadow .25s; }
 .bike-card:hover, .bike-card.reveal.in:hover { transform: translateY(-4px); border-color: rgba(255,106,13,.4); box-shadow: 0 20px 40px rgba(0,0,0,.4); }
 .bike-media { position: relative; aspect-ratio: 10/9; background: linear-gradient(135deg, #20232b, #121418); overflow: hidden; }
@@ -104,6 +106,37 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .specs dd { font-size: 11px; font-weight: 600; }
 .bike-body .btn { margin-top: auto; }
 
+/* 3D stage: the bike cut out of its photo, on a lit turntable (js/bike3d.js turns it) */
+.stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: radial-gradient(ellipse 60% 26% at 50% 88%, rgba(255,106,13,.26), transparent 70%), radial-gradient(ellipse at 50% 38%, #2b303b 0%, #191c23 48%, #0f1116 100%); }
+.stage::after { display: none; }
+.bike-media.stage .cut { position: absolute; left: 4%; top: 16%; width: 92%; height: 72%; object-fit: contain; object-position: center bottom; transition: none; z-index: 1; }
+.bike-card:hover .stage .cut { transform: none; }
+.stage .bike3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0; }
+.stage.is-3d .bike3d { opacity: 1; }
+.stage.is-3d .cut { opacity: 0; }
+.stage-ring { position: absolute; left: 9%; right: 9%; bottom: 7%; aspect-ratio: 5/1; border-radius: 50%; border: 1px solid rgba(255,106,13,.55); box-shadow: 0 0 26px rgba(255,106,13,.28), inset 0 0 26px rgba(255,106,13,.22); background: radial-gradient(ellipse, rgba(255,138,42,.12), transparent 70%); }
+.stage-shadow { position: absolute; left: 16%; right: 16%; bottom: 10%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,.8), transparent 70%); }
+.stage .badge, .stage .bike-tag { z-index: 2; }
+.stage .bike-tag { top: 13px; bottom: auto; max-width: 60%; }
+
+/* The newest bike gets the full row */
+@media (min-width: 560px) { .bike-card.is-new { grid-column: 1 / -1; } }
+.bike-card.is-new { border-color: rgba(255,106,13,.35); }
+@media (min-width: 860px) {
+  .bike-card.is-new { display: grid; grid-template-columns: 1.35fr 1fr; }
+  .is-new .bike-media { aspect-ratio: auto; min-height: 500px; }
+  .is-new .bike-body { padding: 40px 36px; justify-content: center; }
+  .is-new .bike-body h3 { font-family: var(--display); font-weight: 900; font-style: italic; font-size: 38px; line-height: 1.05; margin-bottom: 14px; }
+  .is-new .bike-body p { font-size: 14.5px; margin-bottom: 24px; color: #a9adb6; }
+  .is-new .specs { gap: 10px; margin-bottom: 28px; }
+  .is-new .specs div { padding: 12px 14px; }
+  .is-new .specs dt { font-size: 10px; }
+  .is-new .specs dd { font-size: 14px; }
+  .is-new .bike-actions { margin-top: 0; }
+  .is-new .bike-tag { left: 22px; top: 20px; font-size: 12px; }
+  .is-new .badge { top: 16px; right: 16px; font-size: 11px; padding: 4px 12px; }
+}
+
 img.missing { opacity: 0; }
 
 /* Gallery */
@@ -113,6 +146,7 @@ img.missing { opacity: 0; }
 .gallery-item { position: relative; aspect-ratio: 4/5; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: linear-gradient(135deg, #20232b, #121418); }
 .gallery-item img, .gallery-item video { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .gallery-item:hover img, .gallery-item:hover video { transform: scale(1.05); }
+@media (min-width: 560px) { .gallery-item.wide { grid-column: span 2; aspect-ratio: auto; } .gallery-item.wide img { position: absolute; inset: 0; object-position: center 49.5%; } }
 .gallery-label { position: absolute; top: 8px; left: 8px; background: var(--orange); color: #111; font-size: 9px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
 .play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
 
@@ -219,12 +253,12 @@ img.missing { opacity: 0; }
 
 /* Compare */
 .compare-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--card); -webkit-overflow-scrolling: touch; }
-.compare { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12.5px; }
+.compare { width: 100%; min-width: 940px; border-collapse: collapse; font-size: 12.5px; }
 .compare th, .compare td { padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
 .compare tbody th { position: sticky; left: 0; z-index: 1; background: var(--card); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.compare thead th { padding: 16px 14px; background: var(--card-2); width: 22%; }
-.compare thead th:first-child { width: 12%; position: sticky; left: 0; z-index: 1; }
+.compare thead th { vertical-align: top; padding: 16px 14px; background: var(--card-2); width: 17.8%; }
+.compare thead th:first-child { width: 11%; position: sticky; left: 0; z-index: 1; }
 .compare thead a { display: flex; flex-direction: column; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 13px; }
 .compare thead a:hover { color: var(--orange); }
 .compare thead img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: center 60%; border-radius: 8px; }

@@ -45,7 +45,54 @@ window.SITE = {
 
   // Each bike gets its own page (rent-<bike-name>-miami.html). "photos" are extra pictures for
   // that page, "video" an optional mp4. "es" holds the Spanish text.
+  // The turning 3D picture on the home page comes from assets/bikes3d/ (see README "3D bikes");
+  // "relief" is how deep it looks, from about 0.15 (photo from the side) to 0.4 (photo from the front).
   bikes: [
+    {
+      tag: "The Globetrotter",
+      name: "BMW R 1300 GS",
+      match: "R 1300 GS",
+      isNew: true, // "New" label and the wide card at the top; delete this line when it is no longer new
+      gearbox: "6-speed manual",
+      seat: "33.4 in (850 mm)",
+      passenger: "Very good — carries two with ease",
+      luggage: "Side cases and top case",
+      bestFor: "The Keys and long highway days",
+      who: [
+        "Experienced riders: 145 HP and 110 lb-ft of boxer torque",
+        "The Overseas Highway to Key West, with cruise control and heated grips",
+        "Riding two-up with luggage",
+      ],
+      photos: ["assets/images/bmw-r1300gs-2.jpg", "assets/images/bmw-r1300gs-3.jpg"],
+      video: "",
+      es: {
+        tag: "La Trotamundos",
+        description:
+          "Hecha para llegar lejos. El bóxer de 1300cc de BMW empuja con fuerza y va sereno en autopista, con control de crucero y maletas rígidas para bajar hasta Key West.",
+        gearbox: "Manual de 6 velocidades",
+        passenger: "Muy buena — lleva a dos con facilidad",
+        luggage: "Maletas laterales y top case",
+        bestFor: "Los Cayos y días largos de autopista",
+        who: [
+          "Pilotos con experiencia: 145 HP y 149 Nm de par bóxer",
+          "La Overseas Highway hasta Key West, con control de crucero y puños calefactables",
+          "Viajar en pareja con equipaje",
+        ],
+        specs: [["Motor", "Bóxer bicilíndrico 1300cc"], ["Potencia", "145 HP"], ["Estilo", "Aventura"], ["Color", "Blanco"]],
+      },
+      year: 2025,
+      image: "assets/images/bmw-r1300gs.jpg",
+      relief: 0.36,
+      description:
+        "Built to go the distance. BMW's 1300cc boxer pulls hard and stays calm at highway speed, with cruise control and hard cases for the run down to Key West.",
+      specs: [
+        ["Engine", "1300cc Boxer Twin"],
+        ["Power", "145 HP"],
+        ["Style", "Adventure"],
+        ["Color", "Light White"],
+      ],
+      url: "https://www.riders-share.com/listing/hmqSdDajphkZP9yrk/ref-NelsonManuelp+WYKZD",
+    },
     {
       tag: "The Scrambler",
       name: "BMW R nineT Scrambler",
@@ -79,6 +126,7 @@ window.SITE = {
       },
       year: 2023,
       image: "assets/images/bmw-r-ninet-scrambler.jpg",
+      relief: 0.4,
       description:
         "Retro soul, modern muscle. The R nineT Scrambler blends classic boxer character with everyday capability — the perfect Miami cruiser.",
       specs: [
@@ -122,6 +170,7 @@ window.SITE = {
       },
       year: 2026,
       image: "assets/images/honda-nt1100.jpg",
+      relief: 0.17,
       description:
         "Long-haul luxury meets Miami style. DCT transmission, top case included — everything you need to explore South Florida.",
       specs: [
@@ -165,6 +214,7 @@ window.SITE = {
       },
       year: 2026,
       image: "assets/images/harley-nightster.jpg",
+      relief: 0.28,
       description:
         "Raw American muscle. The Nightster is built for the ride, not the destination. Cruiser attitude with modern performance.",
       specs: [
@@ -208,6 +258,7 @@ window.SITE = {
       },
       year: 2024,
       image: "assets/images/bmw-f800gs.jpg",
+      relief: 0.16,
       description:
         "Adventure-ready and street-savvy. The F 800 GS conquers Miami streets and Florida backroads with equal confidence. Top case included.",
       specs: [
@@ -221,8 +272,11 @@ window.SITE = {
   ],
 
   // Gallery: add files under assets/ and list them here.
-  // For videos use type: "video" (mp4 recommended).
+  // For videos use type: "video" (mp4 recommended). "wide: true" gives a picture two columns.
   gallery: [
+    { type: "image", src: "assets/images/bmw-r1300gs.jpg", label: "BMW R 1300 GS", wide: true },
+    { type: "image", src: "assets/images/bmw-r1300gs-2.jpg", label: "BMW R 1300 GS" },
+    { type: "image", src: "assets/images/bmw-r1300gs-3.jpg", label: "BMW R 1300 GS" },
     { type: "image", src: "assets/images/bmw-r-ninet-scrambler.jpg", label: "BMW R nineT Scrambler" },
     { type: "image", src: "assets/images/honda-nt1100.jpg", label: "Honda NT1100" },
     { type: "image", src: "assets/images/harley-nightster.jpg", label: "Harley-Davidson Nightster" },
@@ -271,8 +325,8 @@ window.SITE = {
 
   // "How it works" steps.
   steps: [
-    { en: ["Pick your bike", "Choose from our four machines, or take the 30-second quiz."],
-      es: ["Elige tu moto", "Escoge entre nuestras cuatro máquinas, o haz el test de 30 segundos."] },
+    { en: ["Pick your bike", "Choose from our five machines, or take the 30-second quiz."],
+      es: ["Elige tu moto", "Escoge entre nuestras cinco máquinas, o haz el test de 30 segundos."] },
     { en: ["Book on Riders Share", "Tap “Rent this bike”. Riders Share handles payment, licence check and insurance."],
       es: ["Reserva en Riders Share", "Toca “Rentar esta moto”. Riders Share gestiona el pago, la licencia y el seguro."] },
     { en: ["Pick it up", "Meet Nelson in the Miami area. A quick walk-around of the bike and you're set."],
@@ -284,7 +338,7 @@ window.SITE = {
   // "What's included" list.
   included: [
     { en: "Insurance through Riders Share on every booking", es: "Seguro a través de Riders Share en cada reserva" },
-    { en: "Top case on the Honda NT1100 and BMW F 800 GS", es: "Top case en la Honda NT1100 y la BMW F 800 GS" },
+    { en: "Side cases and top case on the BMW R 1300 GS; top case on the Honda NT1100 and BMW F 800 GS", es: "Maletas laterales y top case en la BMW R 1300 GS; top case en la Honda NT1100 y la BMW F 800 GS" },
     { en: "Clean, well-maintained bikes — see the reviews", es: "Motos limpias y bien mantenidas — mira las reseñas" },
     { en: "A 5-star Power Owner host", es: "Un anfitrión Power Owner de 5 estrellas" },
     { en: "We speak English and Spanish", es: "Hablamos español e inglés" },
@@ -304,8 +358,8 @@ window.SITE = {
       es: ["¿Dónde recojo la moto?", "En el área de Miami, cerca de Doral. Recibes la dirección exacta cuando se confirma tu reserva."] },
     { en: ["How do the deposit and tolls work?", "Riders Share shows the deposit at checkout. Tolls from your trip are settled after you return, so you never have to stop and pay."],
       es: ["¿Cómo funcionan el depósito y los peajes?", "Riders Share muestra el depósito al pagar. Los peajes de tu viaje se liquidan al devolver la moto, así que no tienes que parar a pagar."] },
-    { en: ["Can I bring a passenger?", "Yes, all four bikes carry a passenger. The Honda NT1100 and BMW F 800 GS are the most comfortable for two and come with a top case."],
-      es: ["¿Puedo llevar acompañante?", "Sí, las cuatro motos llevan acompañante. La Honda NT1100 y la BMW F 800 GS son las más cómodas para dos y traen top case."] },
+    { en: ["Can I bring a passenger?", "Yes, all five bikes carry a passenger. The BMW R 1300 GS, Honda NT1100 and BMW F 800 GS are the most comfortable for two and come with a top case."],
+      es: ["¿Puedo llevar acompañante?", "Sí, las cinco motos llevan acompañante. La BMW R 1300 GS, la Honda NT1100 y la BMW F 800 GS son las más cómodas para dos y traen top case."] },
     { en: ["Do I have to wear a helmet?", "Florida law requires a helmet if you are under 21. Riders 21 and over may ride without one only if they carry at least $10,000 in medical insurance. We strongly recommend always wearing one — ask us about gear before your trip."],
       es: ["¿Es obligatorio el casco?", "La ley de Florida exige casco a menores de 21 años. Los mayores de 21 pueden ir sin casco solo si tienen un seguro médico de al menos $10,000. Recomendamos usarlo siempre — pregúntanos por el equipo antes de tu viaje."] },
     { en: ["Can I change or cancel my booking?", "Changes and cancellations follow the Riders Share policy shown when you book."],

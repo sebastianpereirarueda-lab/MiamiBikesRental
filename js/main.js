@@ -10,10 +10,11 @@
   $("#bike-grid").innerHTML = S.bikes
     .map(
       (b) => `
-    <article class="bike-card">
-      <a class="bike-media" href="${bikePage(b)}" data-track="${slug(b.name)}-photo">
-        <img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy" onerror="this.classList.add('missing')" />
-        <span class="badge">${esc(b.year)}</span>
+    <article class="bike-card${b.isNew ? " is-new" : ""}">
+      <a class="bike-media stage" href="${bikePage(b)}" data-track="${slug(b.name)}-photo" data-bike3d="assets/bikes3d/${slug(b.name)}-depth.webp" data-relief="${esc(b.relief || 0.3)}">
+        <span class="stage-ring" aria-hidden="true"></span><span class="stage-shadow" aria-hidden="true"></span>
+        <img class="cut" src="assets/bikes3d/${slug(b.name)}-cut.webp" alt="${esc(b.name)}" loading="lazy" draggable="false" data-photo="${esc(b.image)}" onerror="this.onerror=null;this.src=this.dataset.photo;this.parentNode.className='bike-media'" />
+        <span class="badge">${b.isNew ? `${esc(t("bike.new", "New"))} · ` : ""}${esc(b.year)}</span>
         <span class="bike-tag">${esc(pick(b, "tag"))}</span>
       </a>
       <div class="bike-body">
@@ -38,22 +39,22 @@
       key: "q1", q: "How much have you been riding lately?",
       a: [
         ["a", "Getting back into it", { Nightster: 2, NT1100: 2, "F 800 GS": 1 }],
-        ["b", "I ride regularly", { "F 800 GS": 2, NT1100: 1, Nightster: 1, "R nineT": 1 }],
-        ["c", "Very experienced", { "R nineT": 3, "F 800 GS": 1, Nightster: 1 }],
+        ["b", "I ride regularly", { "F 800 GS": 2, NT1100: 1, Nightster: 1, "R nineT": 1, "R 1300 GS": 1 }],
+        ["c", "Very experienced", { "R nineT": 3, "R 1300 GS": 3, "F 800 GS": 1, Nightster: 1 }],
       ],
     },
     {
       key: "q2", q: "Who's coming with you?",
       a: [
-        ["a", "Riding solo", { "R nineT": 2, Nightster: 2, "F 800 GS": 1 }],
-        ["b", "Bringing a passenger", { NT1100: 3, "F 800 GS": 2, Nightster: 1 }],
+        ["a", "Riding solo", { "R nineT": 2, Nightster: 2, "F 800 GS": 1, "R 1300 GS": 1 }],
+        ["b", "Bringing a passenger", { NT1100: 3, "F 800 GS": 2, "R 1300 GS": 2, Nightster: 1 }],
       ],
     },
     {
       key: "q3", q: "What's the plan?",
       a: [
         ["a", "Cruising the city in style", { "R nineT": 3, Nightster: 3 }],
-        ["b", "Long days on the road", { NT1100: 3, "F 800 GS": 2 }],
+        ["b", "Long days on the road", { NT1100: 3, "R 1300 GS": 3, "F 800 GS": 2 }],
         ["c", "A bit of everything", { "F 800 GS": 3, NT1100: 1, "R nineT": 1 }],
       ],
     },
