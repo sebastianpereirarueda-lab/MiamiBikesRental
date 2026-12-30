@@ -108,6 +108,7 @@
     "e.g. Change the main photo to the new one of the Scrambler": "ej. Cambia la foto principal por la nueva de la Scrambler",
     "Send by WhatsApp": "Enviar por WhatsApp", "Copy message": "Copiar mensaje", "Sent from this device": "Enviados desde este dispositivo",
     "Quick answers": "Respuestas rápidas", "Tap a question. The answer comes from your numbers on the first tab.": "Toca una pregunta. La respuesta sale de tus números de la primera pestaña.",
+    "Some panels could not load:": "Algunos paneles no cargaron:",
     "Phones": "Teléfonos", "Large phones, small tablets": "Teléfonos grandes, tabletas pequeñas", "Tablets and small laptops": "Tabletas y laptops pequeñas",
     "Tablets": "Tabletas", "Computer screens": "Computadoras", "Computer monitors": "Computadoras", "Computer monitors larger than HD": "Computadoras (pantalla grande)", "(unknown)": "(desconocido)",
   };
@@ -345,14 +346,26 @@
     $("#app").classList.add("loading");
     $("#load-error").hidden = true;
     try {
+      // Each panel loads on its own: one that fails stays empty and is named, the rest still show.
+      const failed = [];
+      const soft = (path, p, empty) =>
+        api(path, p).catch((err) => {
+          if (err.auth) throw err;
+          failed.push(`${path.replace("/stats/", "")} (${err.message.replace(/\D+/g, "") || err.message})`);
+          return empty;
+        });
       const [total, hits, refs, campaigns, locations, sizes] = await Promise.all([
-        api("/stats/total", params),
-        api("/stats/hits", { ...params, limit: 200 }),
-        api("/stats/toprefs", { ...params, limit: 10 }),
-        api("/stats/campaigns", { ...params, limit: 10 }),
-        api("/stats/locations", { ...params, limit: 8 }),
-        api("/stats/sizes", { ...params, limit: 6 }),
+        soft("/stats/total", params, null),
+        soft("/stats/hits", { ...params, limit: 200 }, { hits: [] }),
+        soft("/stats/toprefs", { ...params, limit: 10 }, { stats: [] }),
+        soft("/stats/campaigns", { ...params, limit: 10 }, { stats: [] }),
+        soft("/stats/locations", { ...params, limit: 8 }, { stats: [] }),
+        soft("/stats/sizes", { ...params, limit: 6 }, { stats: [] }),
       ]);
+      if (failed.length) {
+        $("#load-error").textContent = `${T("Some panels could not load:")} ${failed.join(", ")}`;
+        $("#load-error").hidden = false;
+      }
       STATE = { params, start, end, total, hits: hits.hits || [], refs, campaigns, locations, sizes };
       render();
     } catch (err) {
